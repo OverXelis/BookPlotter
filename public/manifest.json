@@ -1,0 +1,17 @@
+{
+  "name": "BookPlotter",
+  "short_name": "BookPlotter",
+  "description": "A novel planning application for writers",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fafafa",
+  "theme_color": "#7cc4ff",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
+
