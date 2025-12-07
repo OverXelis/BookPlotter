@@ -64,6 +64,26 @@ export interface Tag {
 }
 
 // ============================================
+// Mind Map Layout Types
+// ============================================
+
+export interface MindMapNodePosition {
+  id: string;
+  position: { x: number; y: number };
+}
+
+export interface MindMapLayout {
+  // Node positions for persisting user-customized layout
+  nodePositions: MindMapNodePosition[];
+  // Viewport state (zoom and pan)
+  viewport?: {
+    x: number;
+    y: number;
+    zoom: number;
+  };
+}
+
+// ============================================
 // Sync Metadata Types
 // ============================================
 
@@ -97,6 +117,8 @@ export interface Project {
   acts: Act[];
   characters: Character[];
   tags: Tag[];
+  // Mind map layout (optional for backwards compatibility)
+  mindMapLayout?: MindMapLayout;
   // Sync metadata (optional for backwards compatibility)
   sync?: SyncMetadata;
 }

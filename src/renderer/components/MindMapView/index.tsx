@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useEffect } from 'react';
 import {
   ReactFlow,
   Node,
@@ -11,6 +11,7 @@ import {
   NodeProps,
   Handle,
   Position,
+  useReactFlow,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { useProjectStore } from '../../stores/projectStore';
@@ -90,8 +91,9 @@ const nodeTypes = {
 };
 
 export default function MindMapView() {
-  const { project } = useProjectStore();
-  const { setCurrentView, setSelection, setExpandedActs, setExpandedChapters } = useUIStore();
+  const { project, updateProjectInfo } = useProjectStore();
+  const { setCurrentView, setSelection, setExpandedActs, setExpandedChapters, mindMapViewport, setMindMapViewport } = useUIStore();
+  const { getNode, setCenter } = useReactFlow();
   
   const handleSceneClick = useCallback((actId: string, chapterId: string, sceneId: string) => {
     setExpandedActs([actId]);
@@ -105,11 +107,16 @@ export default function MindMapView() {
     const nodes: Node[] = [];
     const edges: Edge[] = [];
     
+    // Create a map of saved positions if they exist
+    const savedPositions = new Map(
+      project.mindMapLayout?.nodePositions?.map(np => [np.id, np.position]) || []
+    );
+    
     // Project node
     nodes.push({
       id: 'project',
       type: 'project',
-      position: { x: 400, y: 0 },
+      position: savedPositions.get('project') || { x: 400, y: 0 },
       data: { 
         label: project.name || 'Untitled Project',
         subtitle: project.author ? `by ${project.author}` : undefined,
@@ -122,8 +129,8 @@ export default function MindMapView() {
     
     project.acts.forEach((act, actIndex) => {
       const actId = `act-${act.id}`;
-      const actX = actStartX + actIndex * actSpacing;
-      const actY = 120;
+      const defaultX = actStartX + actIndex * actSpacing;
+      const defaultY = 120;
       
       const actColors = ['#7cc4ff', '#f0abfc', '#86efac', '#fcd34d', '#fda4af'];
       const actColor = actColors[actIndex % actColors.length];
@@ -131,7 +138,7 @@ export default function MindMapView() {
       nodes.push({
         id: actId,
         type: 'act',
-        position: { x: actX, y: actY },
+        position: savedPositions.get(actId) || { x: defaultX, y: defaultY },
         data: { label: act.name, color: actColor },
       });
       
@@ -144,17 +151,17 @@ export default function MindMapView() {
       
       // Chapter nodes
       const chapterSpacing = 180;
-      const chapterStartX = actX - ((act.chapters.length - 1) * chapterSpacing) / 2;
+      const chapterStartX = defaultX - ((act.chapters.length - 1) * chapterSpacing) / 2;
       
       act.chapters.forEach((chapter, chapterIndex) => {
         const chapterId = `chapter-${chapter.id}`;
-        const chapterX = chapterStartX + chapterIndex * chapterSpacing;
-        const chapterY = actY + 100;
+        const defaultChapterX = chapterStartX + chapterIndex * chapterSpacing;
+        const defaultChapterY = defaultY + 100;
         
         nodes.push({
           id: chapterId,
           type: 'chapter',
-          position: { x: chapterX, y: chapterY },
+          position: savedPositions.get(chapterId) || { x: defaultChapterX, y: defaultChapterY },
           data: { label: chapter.name, color: actColor },
         });
         
@@ -167,17 +174,17 @@ export default function MindMapView() {
         
         // Scene nodes
         const sceneSpacing = 130;
-        const sceneStartX = chapterX - ((chapter.scenes.length - 1) * sceneSpacing) / 2;
+        const sceneStartX = defaultChapterX - ((chapter.scenes.length - 1) * sceneSpacing) / 2;
         
         chapter.scenes.forEach((scene, sceneIndex) => {
           const sceneNodeId = `scene-${scene.id}`;
-          const sceneX = sceneStartX + sceneIndex * sceneSpacing;
-          const sceneY = chapterY + 80;
+          const defaultSceneX = sceneStartX + sceneIndex * sceneSpacing;
+          const defaultSceneY = defaultChapterY + 80;
           
           nodes.push({
             id: sceneNodeId,
             type: 'scene',
-            position: { x: sceneX, y: sceneY },
+            position: savedPositions.get(sceneNodeId) || { x: defaultSceneX, y: defaultSceneY },
             data: { 
               label: scene.name,
               hasSequel: !!scene.sequel,
@@ -207,6 +214,36 @@ export default function MindMapView() {
     setEdges(initialEdges);
   }, [initialNodes, initialEdges, setNodes, setEdges]);
   
+  // Save mind map layout when nodes change
+  useEffect(() => {
+    const saveLayout = () => {
+      const nodePositions = nodes.map(node => ({
+        id: node.id,
+        position: node.position,
+      }));
+      
+      updateProjectInfo({
+        mindMapLayout: {
+          nodePositions,
+          viewport: mindMapViewport,
+        },
+      });
+    };
+    
+    // Debounce the save to avoid too many updates
+    const timer = setTimeout(saveLayout, 500);
+    return () => clearTimeout(timer);
+  }, [nodes, mindMapViewport, updateProjectInfo]);
+  
+  // Handle React Flow events
+  const handlePaneClick = useCallback(() => {
+    // Could be used for other interactions
+  }, []);
+  
+  const handleNodesChange = useCallback((changes: any) => {
+    onNodesChange(changes);
+  }, [onNodesChange]);
+  
   if (project.acts.length === 0) {
     return (
       <div className="h-full flex items-center justify-center bg-surface-50">
@@ -228,14 +265,19 @@ export default function MindMapView() {
       <ReactFlow
         nodes={nodes}
         edges={edges}
-        onNodesChange={onNodesChange}
+        onNodesChange={handleNodesChange}
         onEdgesChange={onEdgesChange}
         nodeTypes={nodeTypes}
-        fitView
-        fitViewOptions={{ padding: 0.2 }}
         minZoom={0.3}
         maxZoom={1.5}
         proOptions={{ hideAttribution: true }}
+        onMoveEnd={(event, viewport) => {
+          setMindMapViewport({
+            x: viewport.x,
+            y: viewport.y,
+            zoom: viewport.zoom,
+          });
+        }}
       >
         <Background variant={BackgroundVariant.Dots} gap={20} size={1} color="#e4e4e7" />
         <Controls 
@@ -269,4 +311,5 @@ export default function MindMapView() {
     </div>
   );
 }
+
 

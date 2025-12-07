@@ -50,6 +50,10 @@ interface UIState {
   // Search
   searchQuery: string;
   setSearchQuery: (query: string) => void;
+  
+  // Mind map viewport state (zoom and pan)
+  mindMapViewport: { x: number; y: number; zoom: number };
+  setMindMapViewport: (viewport: { x: number; y: number; zoom: number }) => void;
 }
 
 export const useUIStore = create<UIState>((set) => ({
@@ -131,5 +135,10 @@ export const useUIStore = create<UIState>((set) => ({
   // Search
   searchQuery: '',
   setSearchQuery: (query) => set({ searchQuery: query }),
+  
+  // Mind map viewport state
+  mindMapViewport: { x: 0, y: 0, zoom: 1 },
+  setMindMapViewport: (viewport) => set({ mindMapViewport: viewport }),
 }));
+
 

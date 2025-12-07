@@ -3,7 +3,7 @@ import { useProjectStore } from '../stores/projectStore';
 
 const AUTOSAVE_KEY = 'bookplotter_autosave';
 const AUTOSAVE_TIMESTAMP_KEY = 'bookplotter_autosave_timestamp';
-const AUTOSAVE_INTERVAL = 2 * 60 * 1000; // 2 minutes
+const AUTOSAVE_INTERVAL = 60 * 1000; // 1 minute (improved from 2 minutes)
 
 interface AutoSaveData {
   project: ReturnType<typeof useProjectStore.getState>['project'];
@@ -118,4 +118,5 @@ export function getAutoSaveAge(): string | null {
     return null;
   }
 }
+
 

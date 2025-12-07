@@ -3,8 +3,7 @@ import { useProjectStore } from '../../stores/projectStore';
 
 interface SidebarProps {
   onSave: () => void;
-  onOpen: () => void;
-  onNew: () => void;
+  onBackToProjects: () => void;
 }
 
 const navItems: { id: ViewType; label: string; icon: React.ReactNode }[] = [
@@ -46,7 +45,7 @@ const navItems: { id: ViewType; label: string; icon: React.ReactNode }[] = [
   },
 ];
 
-export default function Sidebar({ onSave, onOpen, onNew }: SidebarProps) {
+export default function Sidebar({ onSave, onBackToProjects }: SidebarProps) {
   const { currentView, setCurrentView, sidebarCollapsed, toggleSidebar } = useUIStore();
   const { isDirty, project } = useProjectStore();
   
@@ -132,28 +131,6 @@ export default function Sidebar({ onSave, onOpen, onNew }: SidebarProps) {
       {/* Footer actions */}
       <div className="nav-footer space-y-1">
         <button
-          onClick={onNew}
-          className={`w-full sidebar-item ${sidebarCollapsed ? 'justify-center' : ''}`}
-          title={sidebarCollapsed ? 'New Project' : undefined}
-        >
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 4v16m8-8H4" />
-          </svg>
-          {!sidebarCollapsed && <span>New Project</span>}
-        </button>
-        
-        <button
-          onClick={onOpen}
-          className={`w-full sidebar-item ${sidebarCollapsed ? 'justify-center' : ''}`}
-          title={sidebarCollapsed ? 'Open Project' : undefined}
-        >
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z" />
-          </svg>
-          {!sidebarCollapsed && <span>Open Project</span>}
-        </button>
-        
-        <button
           onClick={onSave}
           className={`w-full sidebar-item ${sidebarCollapsed ? 'justify-center' : ''} ${
             isDirty ? 'text-primary-600' : ''
@@ -185,4 +162,5 @@ export default function Sidebar({ onSave, onOpen, onNew }: SidebarProps) {
     </aside>
   );
 }
+
 

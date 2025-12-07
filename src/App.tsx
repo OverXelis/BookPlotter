@@ -187,12 +187,13 @@ function App() {
           <div className="flex items-center gap-4">
             <button
               onClick={handleGoBack}
-              className="p-1.5 rounded-lg hover:bg-surface-100 transition-colors text-surface-400 hover:text-surface-600"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface-100 hover:bg-surface-200 active:bg-surface-300 transition-colors font-medium text-surface-600 hover:text-surface-800"
               title="Back to projects"
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
               </svg>
+              <span>Projects</span>
             </button>
             <div>
               <h1 className="font-display font-semibold text-xl text-surface-800">

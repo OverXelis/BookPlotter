@@ -28,7 +28,7 @@ interface ProjectState {
   setFilePath: (path: string | null) => void;
   setDirty: (dirty: boolean) => void;
   newProject: (name?: string) => void;
-  updateProjectInfo: (updates: Partial<Pick<Project, 'name' | 'author' | 'genre' | 'logline'>>) => void;
+  updateProjectInfo: (updates: Partial<Pick<Project, 'name' | 'author' | 'genre' | 'logline' | 'mindMapLayout'>>) => void;
   
   // Actions - Acts
   addAct: () => void;
