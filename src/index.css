@@ -326,3 +326,108 @@ body {
   @apply text-surface-500 mb-6 max-w-md;
 }
 
+/* ============================================
+   Tiptap Editor Styles
+   ============================================ */
+
+/* Editor container */
+.ProseMirror {
+  @apply outline-none min-h-[300px];
+}
+
+.ProseMirror:focus {
+  @apply outline-none;
+}
+
+/* Placeholder */
+.ProseMirror p.is-editor-empty:first-child::before {
+  @apply text-surface-400 float-left h-0 pointer-events-none;
+  content: attr(data-placeholder);
+}
+
+/* Headings */
+.ProseMirror h1 {
+  @apply text-2xl font-bold text-surface-800 mb-4 mt-6 first:mt-0;
+}
+
+.ProseMirror h2 {
+  @apply text-xl font-semibold text-surface-800 mb-3 mt-5 first:mt-0;
+}
+
+.ProseMirror h3 {
+  @apply text-lg font-semibold text-surface-700 mb-2 mt-4 first:mt-0;
+}
+
+/* Paragraphs */
+.ProseMirror p {
+  @apply text-surface-700 mb-3 leading-relaxed;
+}
+
+/* Bold and italic */
+.ProseMirror strong {
+  @apply font-bold text-surface-800;
+}
+
+.ProseMirror em {
+  @apply italic;
+}
+
+/* Code */
+.ProseMirror code {
+  @apply bg-surface-100 text-primary-700 px-1.5 py-0.5 rounded text-sm font-mono;
+}
+
+.ProseMirror pre {
+  @apply bg-surface-800 text-surface-100 p-4 rounded-xl my-4 overflow-x-auto;
+}
+
+.ProseMirror pre code {
+  @apply bg-transparent text-inherit p-0;
+}
+
+/* Lists */
+.ProseMirror ul {
+  @apply list-disc list-inside mb-4 pl-2 space-y-1;
+}
+
+.ProseMirror ol {
+  @apply list-decimal list-inside mb-4 pl-2 space-y-1;
+}
+
+.ProseMirror li {
+  @apply text-surface-700;
+}
+
+.ProseMirror li p {
+  @apply inline mb-0;
+}
+
+/* Blockquote */
+.ProseMirror blockquote {
+  @apply border-l-4 border-primary-300 pl-4 py-1 my-4 italic text-surface-600 bg-primary-50/50 rounded-r-lg;
+}
+
+/* Horizontal rule */
+.ProseMirror hr {
+  @apply border-t border-surface-200 my-6;
+}
+
+/* Links */
+.ProseMirror a {
+  @apply text-primary-600 underline hover:text-primary-700;
+}
+
+/* Strike */
+.ProseMirror s {
+  @apply line-through text-surface-400;
+}
+
+/* Editor toolbar */
+.toolbar-btn {
+  @apply px-2.5 py-1.5 rounded-lg text-sm text-surface-600 hover:bg-surface-100 hover:text-surface-800 transition-colors;
+}
+
+.toolbar-btn.active {
+  @apply bg-primary-100 text-primary-700;
+}
+

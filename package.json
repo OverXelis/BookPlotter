@@ -29,6 +29,10 @@
   },
   "homepage": "https://github.com/OverXelis/BookPlotter#readme",
   "dependencies": {
+    "@tailwindcss/typography": "^0.5.19",
+    "@tiptap/extension-placeholder": "^3.13.0",
+    "@tiptap/react": "^3.13.0",
+    "@tiptap/starter-kit": "^3.13.0",
     "@xyflow/react": "^12.10.0",
     "date-fns": "^4.1.0",
     "dexie": "^4.0.11",

@@ -4,7 +4,7 @@ import { useProjectStore } from './stores/projectStore';
 import Sidebar from './components/shared/Sidebar';
 import PlannerView from './components/PlannerView';
 import CharacterView from './components/CharacterView';
-import TimelineView from './components/TimelineView';
+import NotesView from './components/NotesView';
 import MindMapView from './components/MindMapView';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { useAutoSave, checkForRecoveredData, clearAutoSave, getAutoSaveAge } from './hooks/useAutoSave';
@@ -12,8 +12,8 @@ import { useAutoSave, checkForRecoveredData, clearAutoSave, getAutoSaveAge } fro
 const viewComponents: Record<ViewType, React.FC> = {
   planner: PlannerView,
   characters: CharacterView,
-  timeline: TimelineView,
   mindmap: MindMapView,
+  notes: NotesView,
 };
 
 function App() {

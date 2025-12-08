@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-export type ViewType = 'planner' | 'characters' | 'timeline' | 'mindmap';
+export type ViewType = 'planner' | 'characters' | 'mindmap' | 'notes';
 
 interface Selection {
   actId: string | null;

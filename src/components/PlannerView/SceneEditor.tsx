@@ -1,7 +1,8 @@
 import type { Scene, SetbackType, Sequel } from '@/types';
 import { useProjectStore } from '@/stores/projectStore';
 import SequelEditor from './SequelEditor';
-import { TrashIcon, PlusIcon } from '@/components/shared/Icons';
+import { TrashIcon, PlusIcon, DownloadIcon } from '@/components/shared/Icons';
+import { formatSceneForExport, downloadTextFile } from '@/utils/exportUtils';
 
 interface SceneEditorProps {
   scene: Scene;
@@ -17,7 +18,7 @@ const setbackOptions: { value: SetbackType; label: string; description: string }
 ];
 
 export default function SceneEditor({ scene, actId, chapterId }: SceneEditorProps) {
-  const { updateScene, deleteScene, addSequel, removeSequel, project } = useProjectStore();
+  const { updateScene, deleteScene, addSequel, removeSequel, project, getAct, getChapter } = useProjectStore();
   
   const handleUpdate = (updates: Partial<Scene>) => {
     updateScene(actId, chapterId, scene.id, updates);
@@ -27,6 +28,16 @@ export default function SceneEditor({ scene, actId, chapterId }: SceneEditorProp
     const itemType = scene.isStandaloneSequel ? 'sequel' : 'scene';
     if (confirm(`Delete ${itemType} "${scene.name}"?`)) {
       deleteScene(actId, chapterId, scene.id);
+    }
+  };
+  
+  const handleExport = () => {
+    const act = getAct(actId);
+    const chapter = getChapter(actId, chapterId);
+    if (act && chapter) {
+      const content = formatSceneForExport(scene, act, chapter, project);
+      const filename = `${scene.name.replace(/[^a-z0-9]/gi, '_')}.txt`;
+      downloadTextFile(content, filename);
     }
   };
   
@@ -73,13 +84,22 @@ export default function SceneEditor({ scene, actId, chapterId }: SceneEditorProp
                 placeholder="Sequel Name"
               />
             </div>
-            <button
-              onClick={handleDelete}
-              className="btn-icon text-warm-400 hover:text-red-500"
-              title="Delete Sequel"
-            >
-              <TrashIcon className="w-5 h-5" />
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handleExport}
+                className="btn-icon text-warm-400 hover:text-warm-600"
+                title="Export Sequel"
+              >
+                <DownloadIcon className="w-5 h-5" />
+              </button>
+              <button
+                onClick={handleDelete}
+                className="btn-icon text-warm-400 hover:text-red-500"
+                title="Delete Sequel"
+              >
+                <TrashIcon className="w-5 h-5" />
+              </button>
+            </div>
           </div>
           
           <div className="panel-content space-y-6">
@@ -246,13 +266,22 @@ export default function SceneEditor({ scene, actId, chapterId }: SceneEditorProp
               placeholder="Scene Name"
             />
           </div>
-          <button
-            onClick={handleDelete}
-            className="btn-icon text-surface-400 hover:text-red-500"
-            title="Delete Scene"
-          >
-            <TrashIcon className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleExport}
+              className="btn-icon text-surface-400 hover:text-primary-600"
+              title="Export Scene"
+            >
+              <DownloadIcon className="w-5 h-5" />
+            </button>
+            <button
+              onClick={handleDelete}
+              className="btn-icon text-surface-400 hover:text-red-500"
+              title="Delete Scene"
+            >
+              <TrashIcon className="w-5 h-5" />
+            </button>
+          </div>
         </div>
         
         <div className="panel-content space-y-6">

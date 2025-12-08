@@ -2,7 +2,8 @@ import { useState } from 'react';
 import type { Chapter } from '@/types';
 import { useProjectStore } from '@/stores/projectStore';
 import { useUIStore } from '@/stores/uiStore';
-import { ChevronRightIcon, ChevronDownIcon, PlusIcon, TrashIcon, EditIcon, SceneIcon } from '@/components/shared/Icons';
+import { ChevronRightIcon, ChevronDownIcon, PlusIcon, TrashIcon, EditIcon, SceneIcon, DownloadIcon } from '@/components/shared/Icons';
+import { formatChapterForExport, downloadTextFile } from '@/utils/exportUtils';
 
 // Sequel icon component
 function SequelIcon({ className = 'w-4 h-4' }: { className?: string }) {
@@ -19,7 +20,7 @@ interface ChapterPanelProps {
 }
 
 export default function ChapterPanel({ chapter, actId }: ChapterPanelProps) {
-  const { updateChapter, deleteChapter, addScene, addStandaloneSequel } = useProjectStore();
+  const { updateChapter, deleteChapter, addScene, addStandaloneSequel, project, getAct } = useProjectStore();
   const { expandedChapters, toggleChapterExpanded, selection, setSelection } = useUIStore();
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState(chapter.name);
@@ -44,6 +45,16 @@ export default function ChapterPanel({ chapter, actId }: ChapterPanelProps) {
     e.stopPropagation();
     if (confirm(`Delete "${chapter.name}" and all its scenes?`)) {
       deleteChapter(actId, chapter.id);
+    }
+  };
+  
+  const handleExport = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const act = getAct(actId);
+    if (act) {
+      const content = formatChapterForExport(chapter, act, project);
+      const filename = `${chapter.name.replace(/[^a-z0-9]/gi, '_')}.txt`;
+      downloadTextFile(content, filename);
     }
   };
   
@@ -108,6 +119,13 @@ export default function ChapterPanel({ chapter, actId }: ChapterPanelProps) {
             title="Rename"
           >
             <EditIcon className="w-3.5 h-3.5" />
+          </button>
+          <button
+            onClick={handleExport}
+            className="p-1 text-surface-400 hover:text-primary-600 rounded"
+            title="Export Chapter"
+          >
+            <DownloadIcon className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={handleAddScene}

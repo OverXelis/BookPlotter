@@ -64,6 +64,18 @@ export interface Tag {
 }
 
 // ============================================
+// Notes
+// ============================================
+
+export interface Note {
+  id: string;
+  title: string;
+  content: string; // tiptap HTML/JSON string
+  createdAt: string;
+  lastModified: string;
+}
+
+// ============================================
 // Mind Map Layout Types
 // ============================================
 
@@ -117,6 +129,7 @@ export interface Project {
   acts: Act[];
   characters: Character[];
   tags: Tag[];
+  notes: Note[];
   // Mind map layout (optional for backwards compatibility)
   mindMapLayout?: MindMapLayout;
   // Sync metadata (optional for backwards compatibility)
@@ -181,6 +194,7 @@ export function createEmptyProject(name: string = 'Untitled Project'): Project {
     acts: [],
     characters: [],
     tags: [],
+    notes: [],
     sync: {
       deviceId: '', // Will be set when saving
       version: 1,
@@ -274,6 +288,17 @@ export function createEmptyTag(): Tag {
     name: 'New Tag',
     color: '#f0abfc',
     description: '',
+  };
+}
+
+export function createEmptyNote(): Note {
+  const now = new Date().toISOString();
+  return {
+    id: generateId(),
+    title: 'Untitled Note',
+    content: '',
+    createdAt: now,
+    lastModified: now,
   };
 }
 

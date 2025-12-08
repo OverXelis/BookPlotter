@@ -3,14 +3,15 @@ import type { Act } from '@/types';
 import { useProjectStore } from '@/stores/projectStore';
 import { useUIStore } from '@/stores/uiStore';
 import ChapterPanel from './ChapterPanel';
-import { ChevronRightIcon, ChevronDownIcon, PlusIcon, TrashIcon, EditIcon } from '@/components/shared/Icons';
+import { ChevronRightIcon, ChevronDownIcon, PlusIcon, TrashIcon, EditIcon, DownloadIcon } from '@/components/shared/Icons';
+import { formatActForExport, downloadTextFile } from '@/utils/exportUtils';
 
 interface ActPanelProps {
   act: Act;
 }
 
 export default function ActPanel({ act }: ActPanelProps) {
-  const { updateAct, deleteAct, addChapter } = useProjectStore();
+  const { updateAct, deleteAct, addChapter, project } = useProjectStore();
   const { expandedActs, toggleActExpanded, selection, setSelection } = useUIStore();
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState(act.name);
@@ -44,6 +45,13 @@ export default function ActPanel({ act }: ActPanelProps) {
     if (!isExpanded) {
       toggleActExpanded(act.id);
     }
+  };
+  
+  const handleExport = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const content = formatActForExport(act, project);
+    const filename = `${act.name.replace(/[^a-z0-9]/gi, '_')}.txt`;
+    downloadTextFile(content, filename);
   };
   
   return (
@@ -87,6 +95,13 @@ export default function ActPanel({ act }: ActPanelProps) {
             title="Rename"
           >
             <EditIcon className="w-3.5 h-3.5" />
+          </button>
+          <button
+            onClick={handleExport}
+            className="p-1 text-surface-400 hover:text-primary-600 rounded"
+            title="Export Act"
+          >
+            <DownloadIcon className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={handleAddChapter}

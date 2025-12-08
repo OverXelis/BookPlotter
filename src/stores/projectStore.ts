@@ -7,6 +7,7 @@ import {
   Sequel,
   Character, 
   Tag,
+  Note,
   ProjectRecord,
   createEmptyProject,
   createEmptyAct,
@@ -16,6 +17,7 @@ import {
   createStandaloneSequel,
   createEmptyCharacter,
   createEmptyTag,
+  createEmptyNote,
 } from '@/types';
 import { 
   saveProject as dbSaveProject, 
@@ -95,6 +97,11 @@ interface ProjectState {
   updateTag: (tagId: string, updates: Partial<Tag>) => void;
   deleteTag: (tagId: string) => void;
   
+  // Actions - Notes
+  addNote: () => Note;
+  updateNote: (noteId: string, updates: Partial<Note>) => void;
+  deleteNote: (noteId: string) => void;
+  
   // Helpers
   getAct: (actId: string) => Act | undefined;
   getChapter: (actId: string, chapterId: string) => Chapter | undefined;
@@ -117,7 +124,12 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
     try {
       const project = await getProjectData(id);
       if (project) {
-        set({ project, projectId: id, isDirty: false, isLoading: false });
+        // Ensure notes array exists for backwards compatibility
+        const normalizedProject = {
+          ...project,
+          notes: project.notes || [],
+        };
+        set({ project: normalizedProject, projectId: id, isDirty: false, isLoading: false });
         await updateSettings({ lastOpenedProjectId: id });
       } else {
         set({ isLoading: false });
@@ -651,6 +663,43 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
     project: {
       ...state.project,
       tags: state.project.tags.filter((t) => t.id !== tagId),
+      updatedAt: new Date().toISOString(),
+    },
+    isDirty: true,
+  })),
+  
+  // Note actions
+  addNote: () => {
+    const newNote = createEmptyNote();
+    set((state) => ({
+      project: {
+        ...state.project,
+        notes: [newNote, ...state.project.notes],
+        updatedAt: new Date().toISOString(),
+      },
+      isDirty: true,
+    }));
+    return newNote;
+  },
+  
+  updateNote: (noteId, updates) => set((state) => {
+    const now = new Date().toISOString();
+    return {
+      project: {
+        ...state.project,
+        notes: state.project.notes.map((n) => 
+          n.id === noteId ? { ...n, ...updates, lastModified: now } : n
+        ),
+        updatedAt: now,
+      },
+      isDirty: true,
+    };
+  }),
+  
+  deleteNote: (noteId) => set((state) => ({
+    project: {
+      ...state.project,
+      notes: state.project.notes.filter((n) => n.id !== noteId),
       updatedAt: new Date().toISOString(),
     },
     isDirty: true,

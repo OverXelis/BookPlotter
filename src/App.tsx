@@ -5,7 +5,7 @@ import Sidebar from '@/components/shared/Sidebar';
 import ProjectListView from '@/components/ProjectListView';
 import PlannerView from '@/components/PlannerView';
 import CharacterView from '@/components/CharacterView';
-import TimelineView from '@/components/TimelineView';
+import NotesView from '@/components/NotesView';
 import MindMapView from '@/components/MindMapView';
 import ToastContainer from '@/components/ToastContainer';
 import ConfirmDialog from '@/components/ConfirmDialog';
@@ -17,8 +17,8 @@ const viewComponents: Record<ViewType, React.FC> = {
   projects: ProjectListView,
   planner: PlannerView,
   characters: CharacterView,
-  timeline: TimelineView,
   mindmap: MindMapView,
+  notes: NotesView,
 };
 
 function App() {

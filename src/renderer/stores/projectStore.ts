@@ -7,6 +7,7 @@ import {
   Sequel,
   Character, 
   Tag,
+  Note,
   createEmptyProject,
   createEmptyAct,
   createEmptyChapter,
@@ -15,6 +16,7 @@ import {
   createStandaloneSequel,
   createEmptyCharacter,
   createEmptyTag,
+  createEmptyNote,
 } from '@shared/types';
 
 interface ProjectState {
@@ -65,6 +67,11 @@ interface ProjectState {
   addTag: () => void;
   updateTag: (tagId: string, updates: Partial<Tag>) => void;
   deleteTag: (tagId: string) => void;
+  
+  // Actions - Notes
+  addNote: () => Note;
+  updateNote: (noteId: string, updates: Partial<Note>) => void;
+  deleteNote: (noteId: string) => void;
   
   // Helpers
   getAct: (actId: string) => Act | undefined;
@@ -526,6 +533,43 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
     project: {
       ...state.project,
       tags: state.project.tags.filter((t) => t.id !== tagId),
+      updatedAt: new Date().toISOString(),
+    },
+    isDirty: true,
+  })),
+  
+  // Note actions
+  addNote: () => {
+    const newNote = createEmptyNote();
+    set((state) => ({
+      project: {
+        ...state.project,
+        notes: [newNote, ...state.project.notes],
+        updatedAt: new Date().toISOString(),
+      },
+      isDirty: true,
+    }));
+    return newNote;
+  },
+  
+  updateNote: (noteId, updates) => set((state) => {
+    const now = new Date().toISOString();
+    return {
+      project: {
+        ...state.project,
+        notes: state.project.notes.map((n) =>
+          n.id === noteId ? { ...n, ...updates, lastModified: now } : n
+        ),
+        updatedAt: now,
+      },
+      isDirty: true,
+    };
+  }),
+  
+  deleteNote: (noteId) => set((state) => ({
+    project: {
+      ...state.project,
+      notes: state.project.notes.filter((n) => n.id !== noteId),
       updatedAt: new Date().toISOString(),
     },
     isDirty: true,
